@@ -20,8 +20,8 @@ on:
       - '.nvmrc'
 
 concurrency:
-  group: static-web-app-production-${{ github.ref }}
-  cancel-in-progress: true
+  group: static-web-app-production-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NODE_VERSION: '22.x'
