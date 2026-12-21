@@ -1,16 +1,14 @@
 'use client';
-import React, { useMemo } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/contexts/LanguageContext';
-import TarallayHistory from '@/components/homepage/TarallayHistory';
+import TarallayArchive from '@/components/homepage/TarallayArchive';
 import { bodyFont, displayFont } from '@/components/homepage/home-fonts';
-import { makeDateFormatter } from '@/components/homepage/home-utils';
 import '@/components/homepage/home.css';
 
-/** The theater team's own page. For now it introduces the team and lists its plays; more is added later. */
+/** The theater team's own page: who we are, and every play we have staged, year by year. */
 export default function TarallayTeamPage() {
-  const { t, language } = useLanguage();
-  const formatDate = useMemo(() => makeDateFormatter(language), [language]);
+  const { t } = useLanguage();
 
   return (
     <div className={`hp ${displayFont.variable} ${bodyFont.variable}`}>
@@ -28,7 +26,7 @@ export default function TarallayTeamPage() {
         </div>
       </section>
 
-      <TarallayHistory formatDate={formatDate} />
+      <TarallayArchive />
     </div>
   );
 }

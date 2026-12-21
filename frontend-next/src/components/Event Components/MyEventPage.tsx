@@ -32,7 +32,7 @@ const MyEventsPage = () => {
         }
 
         if (user.role !== 'Organizer') {
-            router.push('/events');
+            router.push('/');
             return;
         }
 
@@ -193,7 +193,7 @@ const MyEventsPage = () => {
                     />
                 </div>
                 <div className="organizer-buttons">
-                    <Link href="/events" className="view-events-button">View All Events</Link>
+                    <Link href="/" className="view-events-button">View All Events</Link>
                     <Link href="/my-events/new" className="create-event-button">Create New Event</Link>
                     <Link href="/my-events/analytics" className="analytics-button">Analytics</Link>
                 </div>

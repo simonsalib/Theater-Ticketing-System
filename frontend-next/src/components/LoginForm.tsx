@@ -9,6 +9,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "react-toastify";
 import api from "@/services/api";
 import { handleOtpPaste } from "@/utils/otpPaste";
+import { landingPathFor } from "@/utils/landingPath";
 import './LoginForm.css';
 
 interface FormData {
@@ -68,12 +69,7 @@ export default function LoginForm() {
 
             if (result.success) {
                 toast.success("Login successful!");
-                // Redirect scanners to scanner dashboard
-                if (result.user?.role === 'Scanner') {
-                    router.push("/scanner");
-                } else {
-                    router.push("/events");
-                }
+                router.push(landingPathFor(result.user?.role));
             } else if (result.requiresPasswordChange) {
                 toast.info("Please set your own password");
                 router.push(`/set-password?email=${encodeURIComponent(result.email)}`);
@@ -115,7 +111,7 @@ export default function LoginForm() {
                 email: formData.email.toLowerCase(),
             });
             if (result.success) {
-                router.push("/events");
+                router.push(landingPathFor(result.user?.role));
             }
         } catch (err: any) {
             const errorMessage = err.response?.data?.message || "Verification failed";

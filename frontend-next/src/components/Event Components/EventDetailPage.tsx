@@ -208,7 +208,7 @@ const EventDetailsPage = ({ id }: EventDetailsPageProps) => {
                     <p>{error}</p>
                     <motion.button
                         className="back-btn"
-                        onClick={() => router.push('/events')}
+                        onClick={() => router.push('/')}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                     >
@@ -233,7 +233,7 @@ const EventDetailsPage = ({ id }: EventDetailsPageProps) => {
             <div className="detail-container">
                 <motion.button
                     className="floating-back-btn"
-                    onClick={() => router.push('/events')}
+                    onClick={() => router.push('/')}
                     initial={{ x: -50, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     whileHover={{ x: -5 }}

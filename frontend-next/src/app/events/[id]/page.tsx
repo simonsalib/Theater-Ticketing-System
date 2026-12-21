@@ -159,7 +159,7 @@ const EventDetailsPage = () => {
     }
 
     if (error) {
-        return <motion.div className="detail-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><div className="error-state"><span className="error-emoji">😕</span><h2>Oops! Something went wrong</h2><p>{error}</p><motion.button className="back-btn" onClick={() => router.push('/events')} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}><FiArrowLeft /> Back to Events</motion.button></div></motion.div>;
+        return <motion.div className="detail-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><div className="error-state"><span className="error-emoji">😕</span><h2>Oops! Something went wrong</h2><p>{error}</p><motion.button className="back-btn" onClick={() => router.push('/')} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}><FiArrowLeft /> Back to Events</motion.button></div></motion.div>;
     }
 
     if (!event) return null;
@@ -175,7 +175,7 @@ const EventDetailsPage = () => {
                 <div className="theater-fullpage-container">
                     {/* Compact Header Bar - Same as booking page */}
                     <motion.div className="theater-header-bar has-mobile-actions" initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
-                        <motion.button className="back-btn-compact" onClick={() => router.push('/events')} whileHover={{ x: -3 }}>
+                        <motion.button className="back-btn-compact" onClick={() => router.push('/')} whileHover={{ x: -3 }}>
                             <FiArrowLeft size={18} /><span>Back</span>
                         </motion.button>
                         <div className="event-info-compact">
@@ -269,7 +269,7 @@ const EventDetailsPage = () => {
         <motion.div className="detail-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
             <div className="detail-bg-effect"></div>
             <div className="detail-container">
-                <motion.button className="floating-back-btn" onClick={() => router.push('/events')} initial={{ x: -50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} whileHover={{ x: -5 }} whileTap={{ scale: 0.95 }}><FiArrowLeft size={20} /><span>Back</span></motion.button>
+                <motion.button className="floating-back-btn" onClick={() => router.push('/')} initial={{ x: -50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} whileHover={{ x: -5 }} whileTap={{ scale: 0.95 }}><FiArrowLeft size={20} /><span>Back</span></motion.button>
 
                 <motion.div className="detail-card" initial="hidden" animate="visible" variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 0.2 } } }}>
                     <motion.div className="detail-image-section" variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}>

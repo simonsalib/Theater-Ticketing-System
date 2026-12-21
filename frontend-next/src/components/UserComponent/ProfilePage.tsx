@@ -80,7 +80,7 @@ const ProfilePage = () => {
 
         if (role === "Standard User") {
             return [
-                { label: t('profile.exploreEvents'), icon: FiGrid, path: "/events", variant: "primary" },
+                { label: t('profile.exploreEvents'), icon: FiGrid, path: "/", variant: "primary" },
                 { label: t('profile.myBookings'), icon: FiCalendar, path: "/bookings", variant: "secondary" }
             ];
         } else if (role === "Organizer") {
@@ -277,7 +277,7 @@ const ProfilePage = () => {
                     </motion.button>
                     <motion.button
                         className="profile-btn secondary"
-                        onClick={() => router.push('/events')}
+                        onClick={() => router.push('/')}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                     >

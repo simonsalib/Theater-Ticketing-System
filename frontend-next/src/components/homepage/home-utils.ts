@@ -77,3 +77,32 @@ export function makeDateFormatter(language: 'en' | 'ar'): DateFormatter {
     };
   };
 }
+
+const yearInCairo = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: TIME_ZONE });
+
+/** The calendar year of an event in Cairo, or null when it has no valid date. */
+export function yearOf(event: Event): number | null {
+  const value = event.date ? Date.parse(event.date) : NaN;
+  return Number.isFinite(value) ? Number(yearInCairo.format(value)) : null;
+}
+
+export interface YearGroup {
+  year: number;
+  /** In the order they were staged. */
+  plays: Event[];
+}
+
+/** Groups plays by year, newest year first. Plays without a valid date are left out. */
+export function groupByYear(plays: Event[]): YearGroup[] {
+  const byYear = new Map<number, Event[]>();
+  for (const play of plays) {
+    const year = yearOf(play);
+    if (year === null) continue;
+    const list = byYear.get(year);
+    if (list) list.push(play);
+    else byYear.set(year, [play]);
+  }
+  return [...byYear.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([year, list]) => ({ year, plays: list.sort((a, b) => timestamp(a) - timestamp(b)) }));
+}

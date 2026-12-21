@@ -145,13 +145,13 @@ const UserBookingsPage = () => {
         <div className="bookings-container">
             <div className="bookings-header">
                 <h1>My Bookings</h1>
-                <Link href="/events" className="browse-events-btn">Events</Link>
+                <Link href="/" className="browse-events-btn">Events</Link>
             </div>
 
             {bookings.length === 0 ? (
                 <div className="no-bookings">
                     <p>You haven&apos;t made any bookings yet.</p>
-                    <Link href="/events" className="browse-events-link">Events</Link>
+                    <Link href="/" className="browse-events-link">Events</Link>
                 </div>
             ) : (
                 <div className="bookings-list">

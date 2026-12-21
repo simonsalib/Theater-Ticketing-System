@@ -734,6 +734,11 @@ html[dir='rtl'] .hp-show-title {
   gap: 0.5rem;
 }
 
+.hp .hp-history-more {
+  display: inline-block;
+  margin-block-start: 0.9rem;
+}
+
 .hp .hp-round-btn {
   display: inline-flex;
   align-items: center;
@@ -773,10 +778,15 @@ html[dir='rtl'] .hp-show-title {
   scroll-snap-align: start;
 }
 
-.hp-history-link {
-  display: grid;
-  justify-items: start;
-  gap: 0.9rem;
+.hp .hp-history-link {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+  border-radius: 4px;
 }
 
 /* Height is fixed and the width follows the picture; contain means nothing is ever cropped. */
@@ -802,40 +812,320 @@ html[dir='rtl'] .hp-show-title {
   box-shadow: 0 20px 36px rgba(0, 0, 0, 0.55);
 }
 
-/* Zero width with a full minimum keeps long venue names from widening the poster's column. */
-.hp-history-caption {
-  display: grid;
-  gap: 0.1rem;
-  width: 0;
-  min-width: 100%;
-}
-
-.hp-history-title {
-  font-family: var(--hp-font-display), serif;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-html[dir='rtl'] .hp-history-title {
-  line-height: 1.5;
-}
-
-.hp-history-link:hover .hp-history-title {
-  color: var(--hp-brass);
-}
-
-.hp-history-meta {
-  font-size: 0.9375rem;
-  color: var(--hp-muted);
-}
-
 .hp-history-item--skeleton {
   width: 14rem;
   height: var(--hp-poster-h);
   border-radius: 4px;
   background: rgba(244, 236, 221, 0.09);
   animation: hp-pulse 1.4s ease-in-out infinite;
+}
+
+/* ---------- Year wheel: the team's history by year ---------- */
+
+.hp-archive {
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  margin-block-start: 2.5rem;
+}
+
+.hp-wheel-block {
+  --hp-wheel: min(26rem, 82vw);
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+}
+
+.hp-wheel-stage {
+  position: relative;
+  width: var(--hp-wheel);
+  aspect-ratio: 1;
+}
+
+/* The notch the selected year stops under. */
+.hp-wheel-pointer {
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  margin-left: -0.8rem;
+  border-inline: 0.8rem solid transparent;
+  border-block-start: 1.3rem solid var(--hp-brass);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+
+.hp-wheel {
+  position: absolute;
+  inset: 0;
+  border: 0.3rem solid var(--hp-brass);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 36%, #3a1620 0%, var(--hp-stage-3) 58%, #0d0508 100%);
+  box-shadow: 0 1.6rem 3.2rem rgba(0, 0, 0, 0.55), inset 0 0 2.5rem rgba(0, 0, 0, 0.65);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hp-wheel:active {
+  cursor: grabbing;
+}
+
+.hp .hp-wheel:focus-visible {
+  outline: 3px solid var(--hp-brass);
+  outline-offset: 6px;
+}
+
+/* The turning layer. --rot is set from script while the wheel moves. */
+.hp-wheel-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: rotate(var(--rot, 0deg));
+  will-change: transform;
+}
+
+/* Tick marks around the rim: they are what makes the turning visible. */
+.hp-wheel-ticks {
+  position: absolute;
+  inset: 0.55rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -0.45deg, rgba(226, 180, 95, 0.6) 0 0.9deg, transparent 0.9deg 6deg);
+  -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 0.85rem), #000 calc(100% - 0.85rem));
+  mask: radial-gradient(circle closest-side, transparent calc(100% - 0.85rem), #000 calc(100% - 0.85rem));
+}
+
+/* Each year sits on the ring and is turned back upright, so it always reads the right way up. */
+.hp-wheel-year {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--a)) translateY(calc(var(--hp-wheel) / -2 + 3.5rem)) rotate(calc((var(--a) + var(--rot, 0deg)) * -1));
+}
+
+/* Centred on the point above explicitly: a zero-width grid would start the text at that point instead. */
+.hp-wheel-year > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--hp-font-display), serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--hp-muted);
+  white-space: nowrap;
+  transition: color 0.2s ease, font-size 0.2s ease;
+}
+
+.hp-wheel-year.is-on > span {
+  font-size: 1.9rem;
+  color: var(--hp-brass);
+  text-shadow: 0 0 1.2rem rgba(226, 180, 95, 0.45);
+}
+
+.hp-wheel-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 34%;
+  height: 34%;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--hp-line);
+  border-radius: 50%;
+  background: radial-gradient(circle, #3a0b16 0%, #1a0a10 100%);
+  box-shadow: inset 0 0 1.5rem rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* Sized from the wheel itself: a percentage height inside the grid's auto row would not resolve. */
+.hp-wheel-hub img {
+  width: auto;
+  max-width: none;
+  height: calc(var(--hp-wheel) * 0.34 * 0.6);
+}
+
+.hp-wheel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.hp-wheel-hint {
+  max-width: 12rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--hp-muted);
+}
+
+.hp-wheel-skeleton {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(26rem, 82vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(244, 236, 221, 0.09);
+  animation: hp-pulse 1.4s ease-in-out infinite;
+}
+
+/* The plays of the year the wheel has stopped on. */
+.hp-archive-panel {
+  display: grid;
+  gap: 1.25rem;
+  animation: hp-fade 0.35s ease-out both;
+}
+
+.hp-archive-year {
+  font-family: var(--hp-font-display), serif;
+  font-size: clamp(3rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--hp-brass);
+}
+
+.hp-archive-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.hp .hp-archive-poster {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+  border-radius: 4px;
+}
+
+/* Height is fixed and the width follows the picture; contain means nothing is ever cropped. */
+.hp .hp-archive-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: clamp(15rem, 32vw, 24rem);
+  border-radius: 4px;
+  background: var(--hp-velvet-deep);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hp .hp-archive-img.hp-poster-fallback {
+  width: calc(clamp(15rem, 32vw, 24rem) * 0.72);
+}
+
+.hp .hp-archive-poster:hover .hp-archive-img {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- A poster, large and whole ---------- */
+
+.hp.hp-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 4, 6, 0.9);
+  cursor: zoom-out;
+  animation: hp-fade 0.2s ease-out both;
+}
+
+.hp-lightbox-img {
+  display: block;
+  max-width: min(96vw, 72rem);
+  max-height: 92svh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.7);
+  cursor: default;
+}
+
+.hp .hp-lightbox-close {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 1;
+  background: rgba(20, 10, 14, 0.85);
+}
+
+/* ---------- Reminder for a booking that still has to be paid ---------- */
+
+.hp-pay-wrap {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, var(--hp-wrap));
+  margin-inline: auto;
+  padding: 1rem var(--hp-pad) 0;
+}
+
+.hp-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid rgba(226, 180, 95, 0.55);
+  border-radius: var(--hp-radius);
+  background: rgba(226, 180, 95, 0.1);
+}
+
+.hp-pay-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--hp-brass);
+}
+
+.hp-pay-copy {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: 0.15rem;
+  line-height: 1.5;
+}
+
+.hp-pay-copy strong {
+  color: var(--hp-brass);
+}
+
+.hp-pay-copy span {
+  color: var(--hp-muted);
+}
+
+.hp-pay-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hp-pay--error {
+  border-color: rgba(222, 100, 100, 0.65);
+  background: rgba(222, 100, 100, 0.1);
+}
+
+.hp .hp-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hp-anchor {
+  scroll-margin-block-start: 5rem;
 }
 
 /* ---------- Steps ---------- */
@@ -933,6 +1223,17 @@ html[dir='rtl'] .hp-history-title {
   50% { transform: translateX(0.75rem); }
 }
 
+@keyframes hp-fade {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes hp-pulse {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
@@ -966,6 +1267,10 @@ html[dir='rtl'] .hp-history-title {
 }
 
 @media (max-width: 56rem) {
+  .hp-archive {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .hp-hero {
     min-height: 0;
   }

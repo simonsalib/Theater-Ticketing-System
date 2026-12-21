@@ -11,11 +11,13 @@ import { eventKey, formatPrice, isLink, isSoldOut, lowestPrice, type DateFormatt
 interface NextShowTicketProps {
   event: Event;
   canBook: boolean;
+  /** Why booking is switched off for this show right now (for example, an unpaid booking), or null. */
+  blockedReason?: string | null;
   formatDate: DateFormatter;
 }
 
 /** The next show, drawn as a paper ticket with a tear-off stub. */
-const NextShowTicket: React.FC<NextShowTicketProps> = ({ event, canBook, formatDate }) => {
+const NextShowTicket: React.FC<NextShowTicketProps> = ({ event, canBook, blockedReason = null, formatDate }) => {
   const { t } = useLanguage();
   const id = eventKey(event);
   const date = formatDate(event.date);
@@ -77,9 +79,15 @@ const NextShowTicket: React.FC<NextShowTicketProps> = ({ event, canBook, formatD
           {soldOut ? (
             <span className="hp-ticket-soldout">{t('card.soldOut')}</span>
           ) : canBook ? (
-            <Link href={`/bookings/new/${id}`} className="hp-btn hp-btn--velvet">
-              {t('card.bookNow')}
-            </Link>
+            blockedReason ? (
+              <button type="button" className="hp-btn hp-btn--velvet" disabled>
+                {blockedReason}
+              </button>
+            ) : (
+              <Link href={`/bookings/new/${id}`} className="hp-btn hp-btn--velvet">
+                {t('card.bookNow')}
+              </Link>
+            )
           ) : null}
           <Link href={`/events/${id}`} className="hp-btn hp-btn--ink">
             {t('card.details')}

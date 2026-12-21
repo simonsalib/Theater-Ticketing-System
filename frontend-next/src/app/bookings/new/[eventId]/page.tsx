@@ -403,7 +403,7 @@ const BookTicketPage = () => {
                     <FiAlertCircle size={60} />
                     <h2>{t('booking.eventNotFound')}</h2>
                     <p>{t('booking.eventNotFoundDesc')}</p>
-                    <motion.button onClick={() => router.push('/events')} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                    <motion.button onClick={() => router.push('/')} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                         <FiArrowLeft /> {t('booking.browseEvents')}
                     </motion.button>
                 </div>
@@ -986,7 +986,7 @@ const BookTicketPage = () => {
                                     <div className="price-row total"><span>Total</span><span className="total-price">{totalDisplayPrice.toFixed(2)} EGP</span></div>
                                 </div>
                                 <div className="booking-actions">
-                                    <button type="button" className="cancel-btn" onClick={() => router.push('/events')}>Cancel</button>
+                                    <button type="button" className="cancel-btn" onClick={() => router.push('/')}>Cancel</button>
                                     <button type="submit" className="confirm-btn" disabled={isLoading || maxTickets === 0}>{isLoading ? 'Processing...' : 'Confirm Booking'}</button>
                                 </div>
                             </form>

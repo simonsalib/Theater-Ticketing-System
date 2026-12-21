@@ -62,7 +62,7 @@ describe('ProtectedRoute', () => {
         );
 
         expect(screen.queryByText('Organizer tools')).not.toBeInTheDocument();
-        await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/events'));
+        await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/'));
 
         mocks.replace.mockReset();
         mocks.auth.user = { role: 'Organizer' };

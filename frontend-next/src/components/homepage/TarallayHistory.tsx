@@ -1,53 +1,23 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-import api from '@/services/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getImageUrl } from '@/utils/imageHelper';
 import type { Event } from '@/types/event';
+import PosterLightbox from './PosterLightbox';
 import ShowPoster from './ShowPoster';
-import { eventKey, isLink, type DateFormatter } from './home-utils';
-
-interface TarallayHistoryProps {
-  formatDate: DateFormatter;
-}
-
-interface HistoryResponse {
-  success?: boolean;
-  data?: Event[];
-}
+import { eventKey } from './home-utils';
+import { useTarallayPlays } from './useTarallayPlays';
 
 const SKELETON_ITEMS = [0, 1, 2].map((key) => <li key={key} className="hp-history-item hp-history-item--skeleton" aria-hidden="true" />);
 
 /** The theater team's own plays, newest first. Every poster is shown whole, never cropped. */
-const TarallayHistory: React.FC<TarallayHistoryProps> = ({ formatDate }) => {
+const TarallayHistory: React.FC = () => {
   const { t, isRTL } = useLanguage();
-  // null while loading, an empty list when there is nothing to show.
-  const [plays, setPlays] = useState<Event[] | null>(null);
+  const plays = useTarallayPlays();
+  const [opened, setOpened] = useState<Event | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    api
-      .get<HistoryResponse | Event[]>('/event/tarallay-history')
-      .then((response) => {
-        if (cancelled) return;
-        const body = response.data;
-        const list = Array.isArray(body) ? body : body.success ? body.data : undefined;
-        setPlays(Array.isArray(list) ? list : []);
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        console.error('Error fetching Tarallay history:', error);
-        setPlays([]);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // "Forward" follows the reading direction, which is leftward in Arabic.
   const scrollPage = (direction: 1 | -1) => {
@@ -70,6 +40,7 @@ const TarallayHistory: React.FC<TarallayHistoryProps> = ({ formatDate }) => {
           <div>
             <h2 id="hp-history-title" className="hp-h2">{t('hp.history.title')}</h2>
             <p className="hp-section-sub">{t('hp.history.subtitle')}</p>
+            <Link href="/tarallay" className="hp-link hp-history-more">{t('hp.history.archive')}</Link>
           </div>
           {plays !== null && plays.length > 1 ? (
             <div className="hp-history-nav">
@@ -86,26 +57,17 @@ const TarallayHistory: React.FC<TarallayHistoryProps> = ({ formatDate }) => {
         <ul className="hp-history" ref={listRef} aria-busy={plays === null}>
           {plays === null
             ? SKELETON_ITEMS
-            : plays.map((play) => {
-                const id = eventKey(play);
-                const date = formatDate(play.date);
-                return (
-                  <li key={id} className="hp-history-item">
-                    <Link href={`/events/${id}`} className="hp-history-link">
-                      <ShowPoster src={play.image ? getImageUrl(play.image) : null} className="hp-history-img" />
-                      <span className="hp-history-caption">
-                        <span className="hp-history-title">{play.title}</span>
-                        {date ? <span className="hp-history-meta">{`${date.day} ${date.month} ${date.year}`}</span> : null}
-                        {play.location ? (
-                          <span className="hp-history-meta">{isLink(play.location) ? t('hp.location.map') : play.location}</span>
-                        ) : null}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+            : plays.map((play) => (
+                <li key={eventKey(play)} className="hp-history-item">
+                  <button type="button" className="hp-history-link" onClick={() => setOpened(play)} aria-label={`${t('tarallay.poster.open')}: ${play.title}`}>
+                    <ShowPoster src={play.image ? getImageUrl(play.image) : null} className="hp-history-img" alt={play.title} />
+                  </button>
+                </li>
+              ))}
         </ul>
       </div>
+
+      <PosterLightbox play={opened} onClose={() => setOpened(null)} />
     </section>
   );
 };

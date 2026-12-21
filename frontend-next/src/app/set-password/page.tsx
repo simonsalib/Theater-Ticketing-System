@@ -120,7 +120,7 @@ const SetPasswordContent = () => {
                     } else if (userRole === 'Organizer') {
                         window.location.href = '/my-events';
                     } else {
-                        window.location.href = '/events';
+                        window.location.href = '/';
                     }
                 }, 1000);
             }

@@ -5,6 +5,7 @@ import { useEffect, ReactNode } from "react";
 import { UserRole } from "../types/auth";
 import Loader from "@/components/shared/Loader";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { landingPathFor } from "@/utils/landingPath";
 
 const SessionUnavailable = ({ onRetry }: { onRetry: () => void }) => {
     const { t } = useLanguage();
@@ -42,7 +43,7 @@ export const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) 
         } else if (!loading && user && requiredRole) {
             const roles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
             if (!roles.includes(user.role)) {
-                router.replace("/events");
+                router.replace(landingPathFor(user.role));
             }
         }
     }, [user, loading, sessionError, requiredRole, router]);

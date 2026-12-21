@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import api from '@/services/api';
@@ -7,10 +7,13 @@ import { useAuth } from '@/auth/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { Event } from '@/types/event';
 import NextShowTicket from '@/components/homepage/NextShowTicket';
+import PendingPaymentNotices from '@/components/homepage/PendingPaymentNotices';
 import ShowRow from '@/components/homepage/ShowRow';
 import TarallayHistory from '@/components/homepage/TarallayHistory';
+import { useUnpaidBookings } from '@/components/homepage/useUnpaidBookings';
 import { bodyFont, displayFont } from '@/components/homepage/home-fonts';
 import { eventKey, isSoldOut, makeDateFormatter, pickUpcoming } from '@/components/homepage/home-utils';
+import { getUnpaidBookingEventId } from '@/utils/unpaidBooking';
 import '@/components/homepage/home.css';
 
 type LoadState =
@@ -22,8 +25,6 @@ interface ApprovedResponse {
   success?: boolean;
   data?: Event[];
 }
-
-const MAX_LISTED_SHOWS = 6;
 
 const STEP_KEYS = ['hp.steps.1', 'hp.steps.2', 'hp.steps.3', 'hp.steps.4'] as const;
 
@@ -81,19 +82,44 @@ const Homepage: React.FC = () => {
     const featured = onSale[0] ?? upcoming[0] ?? null;
     return {
       featured,
-      rest: upcoming.filter((event) => event !== featured).slice(0, MAX_LISTED_SHOWS),
+      rest: upcoming.filter((event) => event !== featured),
       onSaleCount: onSale.length,
       isEmpty: upcoming.length === 0,
     };
   }, [state]);
 
+  const unpaid = useUnpaidBookings(user, authLoading);
+
   // Same rule as the event cards: guests and regular users can book.
   const canBook = !user || user.role === 'Standard User';
+
+  // While a booking is waiting for payment, booking the same show again is switched off, and so is booking
+  // anything while the check is running or has failed.
+  const blockedReason = useCallback(
+    (event: Event): string | null => {
+      const paying = user?.role === 'Standard User';
+      if (paying && unpaid.active.some((booking) => getUnpaidBookingEventId(booking) === eventKey(event))) {
+        return t('events.paymentBlocked');
+      }
+      if (paying && unpaid.failed) return t('events.paymentUnavailable');
+      if (authLoading || (paying && unpaid.checking)) return t('events.paymentCheck');
+      return null;
+    },
+    [authLoading, t, unpaid.active, unpaid.checking, unpaid.failed, user?.role],
+  );
   const showOrganizerBand = !user || user.role === 'Organizer';
   const featured = program?.featured ?? null;
 
   return (
     <div className={`hp ${displayFont.variable} ${bodyFont.variable}`}>
+      <PendingPaymentNotices
+        bookings={unpaid.active}
+        now={unpaid.now}
+        events={state.status === 'ready' ? state.events : []}
+        checkFailed={unpaid.failed}
+        onRetry={() => void unpaid.refresh()}
+      />
+
       <section className="hp-hero" aria-labelledby="hp-hero-title">
         <div className={featured ? 'hp-hero-inner' : 'hp-hero-inner hp-hero-inner--solo'}>
           <div className="hp-hero-copy">
@@ -113,7 +139,7 @@ const Homepage: React.FC = () => {
             <h1 id="hp-hero-title" className="hp-title">{t('hp.hero.title')}</h1>
             <p className="hp-lede">{t('hp.hero.subtitle')}</p>
             <div className="hp-cta">
-              <Link href="/events" className="hp-btn hp-btn--brass">{t('hp.hero.browse')}</Link>
+              <a href="#shows" className="hp-btn hp-btn--brass">{t('hp.hero.browse')}</a>
               {!authLoading && !isAuthenticated ? (
                 <Link href="/register" className="hp-btn hp-btn--ghost">{t('hp.hero.signup')}</Link>
               ) : null}
@@ -124,18 +150,17 @@ const Homepage: React.FC = () => {
           </div>
 
           {featured ? (
-            <NextShowTicket event={featured} canBook={canBook} formatDate={formatDate} />
+            <NextShowTicket event={featured} canBook={canBook} blockedReason={blockedReason(featured)} formatDate={formatDate} />
           ) : state.status === 'loading' ? (
             <div className="hp-ticket hp-ticket--skeleton" aria-hidden="true" />
           ) : null}
         </div>
       </section>
 
-      <section className="hp-section" aria-labelledby="hp-list-title">
+      <section id="shows" className="hp-section hp-anchor" aria-labelledby="hp-list-title">
         <div className="hp-wrap">
           <div className="hp-section-head">
             <h2 id="hp-list-title" className="hp-h2">{t('hp.list.title')}</h2>
-            <Link href="/events" className="hp-link">{t('hp.list.viewAll')}</Link>
           </div>
 
           {state.status === 'loading' ? (
@@ -151,19 +176,19 @@ const Homepage: React.FC = () => {
             <div className="hp-notice">
               <h3 className="hp-notice-title">{t('hp.list.empty.title')}</h3>
               <p>{t('hp.list.empty.body')}</p>
-              <Link href="/events/previous" className="hp-btn hp-btn--line">{t('hp.list.empty.cta')}</Link>
+              <Link href="/tarallay" className="hp-btn hp-btn--line">{t('hp.list.empty.cta')}</Link>
             </div>
           ) : program && program.rest.length > 0 ? (
             <ul className="hp-shows">
               {program.rest.map((event) => (
-                <ShowRow key={eventKey(event)} event={event} canBook={canBook} formatDate={formatDate} />
+                <ShowRow key={eventKey(event)} event={event} canBook={canBook} blockedReason={blockedReason(event)} formatDate={formatDate} />
               ))}
             </ul>
           ) : null}
         </div>
       </section>
 
-      <TarallayHistory formatDate={formatDate} />
+      <TarallayHistory />
 
       <section className="hp-section hp-section--steps" aria-labelledby="hp-steps-title">
         <div className="hp-wrap">

@@ -121,7 +121,7 @@ const AdminEventsPage = () => {
                     <Link href="/admin/theaters" className="nav-btn">
                         <FiGrid /> Theaters
                     </Link>
-                    <Link href="/events" className="nav-btn primary">
+                    <Link href="/" className="nav-btn primary">
                         <FiEye /> View Site
                     </Link>
                     <button className="refresh-btn" onClick={fetchEvents} disabled={loading}>
