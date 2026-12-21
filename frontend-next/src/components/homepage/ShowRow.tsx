@@ -11,11 +11,13 @@ import { eventKey, formatPrice, isLink, isSoldOut, lowestPrice, type DateFormatt
 interface ShowRowProps {
   event: Event;
   canBook: boolean;
+  /** Why booking is switched off for this show right now (for example, an unpaid booking), or null. */
+  blockedReason?: string | null;
   formatDate: DateFormatter;
 }
 
 /** One line of the program: date, poster, title and venue, price, and a booking button. */
-const ShowRow: React.FC<ShowRowProps> = ({ event, canBook, formatDate }) => {
+const ShowRow: React.FC<ShowRowProps> = ({ event, canBook, blockedReason = null, formatDate }) => {
   const { t } = useLanguage();
   const id = eventKey(event);
   const date = formatDate(event.date);
@@ -80,9 +82,15 @@ const ShowRow: React.FC<ShowRowProps> = ({ event, canBook, formatDate }) => {
         </div>
 
         {!soldOut && canBook ? (
-          <Link href={`/bookings/new/${id}`} className="hp-btn hp-btn--line hp-show-book">
-            {t('card.bookNow')}
-          </Link>
+          blockedReason ? (
+            <button type="button" className="hp-btn hp-btn--line hp-show-book" disabled>
+              {blockedReason}
+            </button>
+          ) : (
+            <Link href={`/bookings/new/${id}`} className="hp-btn hp-btn--line hp-show-book">
+              {t('card.bookNow')}
+            </Link>
+          )
         ) : null}
       </div>
     </li>

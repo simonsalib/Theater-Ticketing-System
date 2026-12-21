@@ -261,7 +261,7 @@ const BookTicketForm = ({ event: preSelectedEvent, eventId, onBookingComplete }:
                     <h2>Event Not Found</h2>
                     <p>The event you&apos;re looking for doesn&apos;t exist or has been removed.</p>
                     <motion.button
-                        onClick={() => router.push('/events')}
+                        onClick={() => router.push('/')}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                     >
@@ -660,7 +660,7 @@ const BookTicketForm = ({ event: preSelectedEvent, eventId, onBookingComplete }:
                                 <motion.button
                                     type="button"
                                     className="cancel-btn"
-                                    onClick={() => router.push('/events')}
+                                    onClick={() => router.push('/')}
                                     disabled={isLoading}
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}

@@ -106,7 +106,7 @@ const Navbar: React.FC = () => {
                                          onClick={() => setOpenDropdown(openDropdown === 'user' ? null : 'user')}>
                                         <span className="nav-item">{t('nav.user')} <i className="fas fa-caret-down"></i></span>
                                         <div className="dropdown-content">
-                                            <Link href="/events">{t('nav.explore')}</Link>
+                                            <Link href="/">{t('nav.explore')}</Link>
                                             <Link href="/bookings">{t('nav.bookings')}</Link>
                                         </div>
                                     </div>

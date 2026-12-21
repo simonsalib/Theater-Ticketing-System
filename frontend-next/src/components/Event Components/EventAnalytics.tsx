@@ -48,7 +48,7 @@ const EventAnalytics = () => {
         }
 
         if (user.role !== 'Organizer') {
-            router.push('/events');
+            router.push('/');
             return;
         }
 

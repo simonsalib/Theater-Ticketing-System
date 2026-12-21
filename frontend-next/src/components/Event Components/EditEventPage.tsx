@@ -60,7 +60,7 @@ const EditEventPage = ({ id }: EditEventPageProps) => {
         }
 
         if (user.role !== 'Organizer') {
-            router.push('/events');
+            router.push('/');
             return;
         }
 

@@ -661,7 +661,7 @@ const UserBookingsPage: React.FC<UserBookingsPageProps> = ({ isPrevious = false 
                     <div className="empty-icon"><FiCalendar size={60} /></div>
                     <h3>{t('bookings.noBookings')}</h3>
                     <p>{t('bookings.noBookingsDesc')}</p>
-                    <Link href="/events" className="browse-btn">{t('bookings.browseEvents')}</Link>
+                    <Link href="/" className="browse-btn">{t('bookings.browseEvents')}</Link>
                 </div>
             ) : (
                 <div className="bookings-grid">

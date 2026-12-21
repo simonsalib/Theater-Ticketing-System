@@ -27,7 +27,7 @@ const Footer: React.FC = () => {
                 <div className="footer-section">
                     <h3>{t('footer.quickLinks')}</h3>
                     <ul>
-                        <li><Link href="/events">{t('footer.link.events')}</Link></li>
+                        <li><Link href="/">{t('footer.link.events')}</Link></li>
                         <li><Link href="/about">{t('footer.link.about')}</Link></li>
                     </ul>
                 </div>

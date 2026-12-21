@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import api from "@/services/api";
 import { handleOtpPaste } from "@/utils/otpPaste";
+import { landingPathFor } from "@/utils/landingPath";
 import './AuthPage.css';
 
 interface AuthPageProps {
@@ -66,7 +67,7 @@ export default function AuthPage({ initialSide = 'login' }: AuthPageProps) {
             const result = await login(loginData) as any;
             if (result.success) {
                 toast.success("Login successful!");
-                router.push("/events");
+                router.push(landingPathFor(result.user?.role));
             } else if (result.requiresPasswordChange) {
                 // Admin-created user needs to set their own password
                 toast.info("Please set your own password");
@@ -94,7 +95,7 @@ export default function AuthPage({ initialSide = 'login' }: AuthPageProps) {
             toast.success("Account verified successfully!");
             setShowLoginOtp(false);
             const result = await login(loginData);
-            if (result.success) router.push("/events");
+            if (result.success) router.push(landingPathFor(result.user?.role));
         } catch (err: any) {
             const errorMessage = err.response?.data?.message || "Verification failed";
             setLoginError(errorMessage);
